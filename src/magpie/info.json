@@ -2,7 +2,7 @@
   "title": "Magpie AI 网关",
   "name": "magpie",
   "ps": "多供应商 AI 模型聚合、智能路由与 API 网关。原生 systemd 部署，支持服务管理、GitHub 官方版本检查与一键更新回滚、配置管理、日志、备份恢复及宝塔 AI 模型同步。",
-  "versions": "1.0.5",
+  "versions": "1.0.6",
   "checks": "/www/server/panel/plugin/magpie",
   "author": "DeltrivX（本地封装）",
   "home": "https://github.com/yetone/magpie"

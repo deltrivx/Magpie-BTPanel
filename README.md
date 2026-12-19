@@ -39,6 +39,11 @@ curl -fsSL https://raw.githubusercontent.com/deltrivx/Magpie-BTPanel/main/instal
 
 宝塔 AI 同步页依赖已有的 `integrations/btpanel/sync.py`，安装包不包含该脚本或计划任务。卸载插件保留原生服务与数据。
 
+## 两个更新入口
+
+- **概览 → 检查插件更新** 从本仓库获取最新正式版，确认后校验并备份插件，仅替换插件文件。更新完成后重新打开插件。
+- **版本管理 → 检查 Magpie 更新** 从 `yetone/magpie-releases` 获取网关程序，更新会重启网关并检查服务健康。
+
 ## 构建
 
 执行 `python3 build/build.py`，安装包输出至 `dist/`。查看 [更新记录](CHANGELOG.md)。

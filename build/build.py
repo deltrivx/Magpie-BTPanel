@@ -4,7 +4,7 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = os.path.join(root, 'src', 'magpie')
 out_dir = os.path.join(root, 'dist')
 os.makedirs(out_dir, exist_ok=True)
-out = os.path.join(out_dir, 'magpie-1.0.5.zip')
+out = os.path.join(out_dir, 'magpie-1.0.6.zip')
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for base, dirs, files in os.walk(src):
         dirs[:] = [d for d in dirs if d != '__pycache__']

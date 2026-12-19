@@ -476,7 +476,7 @@ class magpie_main:
             'healthy': active and _self_check(4),
             'api_ok': _self_check(4),
             'panel_version': self._panel_version(),
-            'plugin_version': '1.0.5',
+            'plugin_version': '1.0.6',
         }
 
     def _panel_version(self):
@@ -646,6 +646,79 @@ class magpie_main:
                 if os.path.isdir(p) and os.path.isfile(b):
                     items.append({'tag': n, 'version': n.lstrip('v'), 'current': n == cur, 'size': os.path.getsize(b)})
         return {'status': True, 'current': cur, 'versions': items}
+
+    def check_plugin_update(self, get=None):
+        try:
+            url = 'https://api.github.com/repos/deltrivx/Magpie-BTPanel/releases/latest'
+            with urllib.request.urlopen(url, timeout=12) as response:
+                release = json.load(response)
+            tag = release['tag_name']
+            current = _read(PLUGIN + '/version.pl').strip()
+            if not all(re.fullmatch(r'\d+\.\d+\.\d+', v) for v in (current, tag[1:])) or not tag.startswith('v'):
+                raise ValueError('插件版本号异常')
+            version = tag[1:]
+            name = 'magpie-' + version + '.zip'
+            asset = next((a for a in release['assets'] if a['name'] == name), {})
+            digest = asset.get('digest') or ''
+            if not re.fullmatch('sha256:[a-f0-9]{64}', digest):
+                raise ValueError('插件安装包或 SHA-256 尚未就绪')
+            return dict(status=True, current=current, version=version, digest=digest,
+                        has_update=_version_tuple(version) > _version_tuple(current))
+        except Exception as e:
+            return dict(status=False, msg='检查插件更新失败 ' + _sanitize(str(e)))
+
+    def apply_plugin_update(self, get):
+        import fcntl, zipfile, io
+        try:
+            with open('/run/magpie-btpanel-install.lock', 'a') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if self.get_update_progress().get('state') == 'running':
+                    raise ValueError('请等待 Magpie 更新结束')
+                r = self.check_plugin_update()
+                if not r['status']:
+                    return r
+                v = r['version']
+                if not r['has_update'] or get.get('version') != v or get.get('digest') != r['digest']:
+                    raise ValueError('版本或安装包已变化，请重新检查插件更新')
+                url = 'https://github.com/deltrivx/Magpie-BTPanel/releases/download/v%s/magpie-%s.zip' % (v, v)
+                with urllib.request.urlopen(url, timeout=30) as response:
+                    data = response.read(8 * 1024 * 1024)
+                if 'sha256:' + hashlib.sha256(data).hexdigest() != r['digest']:
+                    raise ValueError('插件校验失败')
+                files = 'icon.png icon.svg install.sh install_helper.py repair.sh uninstall.sh upgrade.sh index.html info.json magpie_main.py version.pl'.split()
+                with zipfile.ZipFile(io.BytesIO(data)) as z:
+                    if sorted(z.namelist()) != sorted(files) or sum(i.file_size for i in z.infolist()) > 16777216:
+                        raise ValueError('插件文件清单异常')
+                    payload = {f:z.read(f) for f in files}
+                info = json.loads(payload['info.json'])
+                if info['name'] != 'magpie' or info['versions'] != v or payload['version.pl'].decode().strip() != v:
+                    raise ValueError('安装包版本不符')
+                for f in files:
+                    if f.endswith('.py'):
+                        compile(payload[f], f, 'exec')
+                folder = '/www/backup/magpie-plugin'
+                os.makedirs(folder, 0o700, exist_ok=True)
+                with tempfile.NamedTemporaryFile(dir=folder, suffix='.tgz', delete=False) as backup:
+                    with tarfile.open(fileobj=backup, mode='w:gz') as archive:
+                        archive.add(PLUGIN, 'magpie')
+                with tempfile.TemporaryDirectory(dir=PLUGIN) as stage:
+                    for f in files:
+                        shutil.copy2(PLUGIN+'/'+f, stage+'/old-'+f)
+                        with open(stage+'/'+f, 'wb') as out:
+                            out.write(payload[f])
+                        os.chmod(stage+'/'+f, 0o755 if f.endswith('.sh') else 0o644)
+                    changed = []
+                    try:
+                        for f in files:
+                            os.replace(stage+'/'+f, PLUGIN+'/'+f)
+                            changed.append(f)
+                    except Exception:
+                        for f in reversed(changed):
+                            os.replace(stage+'/old-'+f, PLUGIN+'/'+f)
+                        raise
+                return dict(status=True, msg='插件已更新至 v'+v+'，请关闭并重新打开插件。')
+        except Exception as e:
+            return dict(status=False, msg='插件更新失败 ' + _sanitize(str(e)))
 
     def check_update(self, get=None):
         force = False

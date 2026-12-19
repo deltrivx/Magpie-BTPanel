@@ -9,7 +9,7 @@ flock -n 9 || exit 1
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 repo=deltrivx/Magpie-BTPanel
-version=1.0.5
+version=1.0.6
 file=magpie-$version.zip
 if [[ -n ${1:-} ]]; then
  cp "$1" "$work/$file"
