@@ -17,6 +17,9 @@ chmod 700 "$PLUGIN_DIR/data" "$PLUGIN_DIR/data/logs"
 [ -f "$PLUGIN_DIR/icon.svg" ] && chmod 644 "$PLUGIN_DIR/icon.svg" || true
 
 if [ "$MODE" = "uninstall" ]; then
+systemctl disable --now magpie-btpanel-sync.timer 2>/dev/null || true
+rm -f /etc/systemd/system/magpie-btpanel-sync.timer /etc/systemd/system/magpie-btpanel-sync.service
+systemctl daemon-reload
     echo "仅移除 Magpie 宝塔管理插件；原生 Magpie 服务、配置、模型、密钥及备份均保留。"
     exit 0
 fi

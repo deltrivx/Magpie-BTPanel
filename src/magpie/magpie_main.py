@@ -15,7 +15,7 @@ STATE = DATA + '/state.json'
 UPDATE_PROGRESS = DATA + '/update-progress.json'
 UPDATE_CACHE = DATA + '/update-cache.json'
 SERVICE = 'magpie'
-SYNC = ROOT + '/integrations/btpanel/sync.py'
+SYNC = PLUGIN + '/magpie_main.py'
 PY = PANEL + '/pyenv/bin/python3'
 API_REPO = 'https://api.github.com/repos/yetone/magpie-releases'
 ASSET = 'magpie-cli-linux-amd64'
@@ -476,7 +476,7 @@ class magpie_main:
             'healthy': active and _self_check(4),
             'api_ok': _self_check(4),
             'panel_version': self._panel_version(),
-            'plugin_version': '1.0.6',
+            'plugin_version': '1.0.7',
         }
 
     def _panel_version(self):
@@ -845,7 +845,7 @@ class magpie_main:
         except Exception: pass
         try:
             if src == 'sync':
-                d = ROOT + '/integrations/btpanel/logs'
+                d = DATA + '/ai/logs'
                 files = sorted([os.path.join(d, f) for f in os.listdir(d) if f.endswith('.log')]) if os.path.isdir(d) else []
                 text = ''
                 for f in files[-3:]:
@@ -953,27 +953,88 @@ class magpie_main:
         try:
             cfg = _json(PANEL + '/data/agent/config.json', {})
             custom = _json(PANEL + '/data/agent/custom_providers.json', {})
-            state = _json(ROOT + '/integrations/btpanel/sync-state.json', {})
+            state = _json(DATA + '/ai/sync-state.json', {})
             magpie_models = [m for m in custom.get('models', []) if m.get('provider_name') == 'Magpie']
             last = state.get('last_success')
-            logdir = ROOT + '/integrations/btpanel/logs'
+            logdir = DATA + '/ai/logs'
             lastlog = ''
             if os.path.isdir(logdir):
                 files = sorted([os.path.join(logdir, f) for f in os.listdir(logdir) if f.endswith('.log')], key=os.path.getmtime)
                 if files:
                     lines = _read(files[-1]).splitlines()
                     lastlog = lines[-1] if lines else ''
-            return {'status': True, 'default_model': cfg.get('default_model', ''), 'enabled_total': len(cfg.get('models', [])), 'magpie_models': len(magpie_models), 'managed': len(state.get('managed', {})), 'pending': len(state.get('missing', {})), 'last_success': last, 'last_success_text': datetime.datetime.fromtimestamp(last).strftime('%Y-%m-%d %H:%M:%S') if last else '', 'last_log': _sanitize(lastlog), 'sync_enabled': True}
+            return {'status': True, 'default_model': cfg.get('default_model', ''), 'enabled_total': len(cfg.get('models', [])), 'magpie_models': len(magpie_models), 'managed': len(state.get('managed', {})), 'pending': len(state.get('missing', {})), 'last_success': last, 'last_success_text': datetime.datetime.fromtimestamp(last).strftime('%Y-%m-%d %H:%M:%S') if last else '', 'last_log': _sanitize(lastlog), 'sync_enabled': _run(['systemctl','is-active',TIMER+'.timer'])[0]==0, 'minutes': _json(SCHEDULE,{}).get('minutes',30), 'removed': state.get('removed',0)}
         except Exception as e:
             return {'status': False, 'msg': str(e)}
 
     def sync_now(self, get=None):
         try:
-            rc, out, err = _run([PY, SYNC], timeout=120)
+            rc, out, err = _run([PY, SYNC, '--sync-ai'], timeout=120)
             msg = _sanitize(out or err)
             return {'status': rc == 0, 'msg': msg[-400:]}
         except Exception as e:
             return {'status': False, 'msg': '同步失败: ' + str(e)}
+
+
+    def save_ai_schedule(self, get):
+        import fcntl
+        try:
+            mins = int(get.get('minutes', 30))
+            if not 1 <= mins <= 1440 or str(get.get('enabled')) not in ('0','1'):
+                return dict(status=False, msg='同步周期须为 1 至 1440 分钟')
+            enabled = str(get.get('enabled')) == '1'
+            with open('/run/magpie-btpanel-schedule.lock','a') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                old = _json(SCHEDULE, {'enabled':False,'minutes':30})
+                try:
+                    _schedule(enabled, mins)
+                    _save_json(SCHEDULE, dict(enabled=enabled, minutes=mins))
+                except Exception:
+                    _schedule(old['enabled'], old['minutes'])
+                    raise
+            return dict(status=True,msg='已保存同步设置')
+        except Exception as e:
+            return dict(status=False,msg='设置失败 '+_sanitize(str(e)))
+
+
+TIMER = 'magpie-btpanel-sync'
+SCHEDULE = DATA + '/schedule.json'
+
+
+def _schedule(enabled, mins):
+    def ctl(*args):
+        rc, out, err = _run(['systemctl', *args], timeout=25)
+        if rc: raise RuntimeError(err or out)
+    units = {'service': '''[Unit]
+Description=Magpie BTPanel AI model sync
+After=magpie.service network-online.target
+ConditionPathExists=/www/server/panel/plugin/magpie/magpie_main.py
+[Service]
+Type=oneshot
+WorkingDirectory=/www/server/panel
+ExecStart=/www/server/panel/pyenv/bin/python3 /www/server/panel/plugin/magpie/magpie_main.py --sync-ai
+UMask=0077
+TimeoutStartSec=120
+''', 'timer': '''[Unit]
+Description=Magpie BTPanel AI model sync interval
+[Timer]
+OnActiveSec={0}min
+OnUnitActiveSec={0}min
+AccuracySec=1s
+[Install]
+WantedBy=timers.target
+'''.format(int(mins))}
+    for ext, text in units.items():
+        with tempfile.NamedTemporaryFile(mode='w',dir='/etc/systemd/system',delete=False) as f:
+            f.write(text)
+        os.chmod(f.name,0o644)
+        os.replace(f.name,'/etc/systemd/system/'+TIMER+'.'+ext)
+    ctl('daemon-reload')
+    if enabled:
+        ctl('enable', TIMER+'.timer')
+        ctl('restart', TIMER+'.timer')
+    else:
+        ctl('disable','--now', TIMER+'.timer')
 
 
 def ensure_owner():
@@ -987,3 +1048,159 @@ def ensure_owner():
 
 def it_mem_limit(v):
     return None
+
+
+if __name__ == '__main__' and sys.argv[1:] == ['--sync-ai']:
+    import os
+    import sys
+    import json
+    import time
+    import fcntl
+    import tempfile
+    import shutil
+    import re
+    import urllib.request as u
+    import datetime
+    from pathlib import Path
+    os.umask(0o077)
+    D = Path(DATA)/'ai'
+    D.mkdir(mode=0o700, parents=True, exist_ok=True)
+    P = Path('/www/server/panel')
+    A = P/'data/agent'
+    C = A/'config.json'
+    M = A/'custom_providers.json'
+    S = D/'sync-state.json'
+    B = Path('/www/backup/magpie/btpanel-ai')
+    T = 'gpt-6.3-astra'
+    prefix = 'Magpie||'
+    url = 'http://127.0.0.1:%d/v1' % _web_port()
+    os.chdir(P)
+    sys.path[:0] = [str(P), str(P/'script')]
+
+    def write(p, d):
+        with tempfile.NamedTemporaryFile(dir=p.parent, delete=False, mode='w') as f:
+            json.dump(d, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(f.name, p)
+
+    class Direct(u.HTTPRedirectHandler):
+        def redirect_request(self, *a): return None
+
+    def sync():
+        from btcli import public
+        from mod.project.agent.comMod import main
+        k = json.loads(
+            (Path(ROOT)/'config/magpie/settings.json').read_text())['lanKey']
+        if not k:
+            raise ValueError('key')
+        op = u.build_opener(u.ProxyHandler({}), Direct())
+
+        def fetch(base):
+            with op.open(u.Request(base+'/models', headers={'Authorization': 'Bearer '+k}), timeout=20) as r:
+                return json.load(r)['data']
+        base = _public_url().rstrip('/')
+        if base and not base.startswith('https://'):
+            raise ValueError('HTTPS required')
+        source = base+'/v1' if base else url
+        items = fetch(source)
+        local = {x['id'] for x in fetch(url)}
+        ids = [x['id'] for x in items]
+        now = int(time.time())
+        if not ids or len(ids) != len(set(ids)) or not set(ids) <= local or any(not re.fullmatch(r'[a-zA-Z0-9_.:@+-]+', i) for i in ids):
+            raise ValueError('catalog')
+        raw = {p: p.read_bytes() for p in (C, M)}
+        cfg = json.loads(raw[C])
+        custom = json.loads(raw[M])
+        rows = custom['models']
+        agent = main()
+        enabled = list(agent.config['models'])
+        state = json.loads(S.read_text()) if S.exists() else {}
+        old = state.get('managed', {})
+        missing = state.get('missing', {})
+        active = {}
+        drop = set()
+        default = cfg.get('default_model', '')
+        if default.startswith(prefix) and default[len(prefix):] in old and default[len(prefix):] not in ids:
+            cfg['default_model'] = prefix+(T if T in ids else sorted(ids)[0])
+        current = {x['model_name']: x for x in rows if x['provider_name'] == 'Magpie'}
+        drop = set(old)-set(ids)
+        if drop and {x['id'] for x in fetch(source)} != set(ids):
+            raise ValueError('catalog changed')
+        for item in sorted(items, key=lambda x: x['id'] != T):
+            i = item['id']
+            missing.pop(i, None)
+            if i in current and i not in old:
+                continue
+            ctx = int(item.get('context_length')
+                      or item.get('context_window') or 131072)
+            if ctx < 1:
+                raise ValueError('context')
+            power = ['文本']+(['图像'] if 'image' in (item.get('modalities')
+                            or {}).get('input', []) else [])
+            active[i] = dict(context=ctx, output=item.get('max_output_tokens'), tools=item.get(
+                'tool_call'), reasoning=item.get('reasoning'), power=power)
+            if i not in current:
+                current[i] = dict(provider_name='Magpie', model_name=i,
+                                  temperature=0.9, top_p=0.8, max_tool_iterations=150)
+                rows.append(current[i])
+                if prefix+i not in enabled:
+                    enabled.append(prefix+i)
+            current[i].update(base_url=url, api_key=k, api_type='openai', max_context_tokens=min(
+                ctx, 272000 if i == T else 1000000), model_power=power)
+        if cfg.get('default_model', '') != default and cfg['default_model'] not in enabled:
+            enabled.insert(0, cfg['default_model'])
+        custom['models'] = [x for x in rows if not (
+            x['provider_name'] == 'Magpie' and x['model_name'] in drop)]
+        cfg['models'] = [i for i in enabled if i not in {
+            prefix+j for j in drop}]
+        changed = [p for p, d in [(M, custom), (C, cfg)]
+                   if json.loads(raw[p]) != d]
+        if changed:
+            b = B/str(time.time_ns())
+            b.mkdir(parents=True)
+            for p in (M, C, S):
+                if p.exists():
+                    shutil.copyfile(p, b/p.name)
+            written = []
+            try:
+                for p in changed:
+                    if p.read_bytes() != raw[p]:
+                        raise RuntimeError('concurrent edit')
+                    write(p, custom if p == M else cfg)
+                    written.append(p)
+                a = main()
+                r = a._resolve_api_config('Magpie', next(iter(active)))
+                if r['api_key'] != k or r['base_url'] != url or a.config['default_model'] != cfg.get('default_model', ''):
+                    raise RuntimeError('readback')
+                write(S, dict(managed=active, missing={},
+                      last_success=now, removed=len(drop)))
+            except Exception:
+                for p in written:
+                    write(p, json.loads(raw[p]))
+                raise
+            for p in sorted([x for x in B.iterdir() if x.name.isdigit()])[:-7]:
+                shutil.rmtree(p, ignore_errors=True)
+        else:
+            write(S, dict(managed=active, missing={},
+                  last_success=now, removed=len(drop)))
+        return f'catalog={len(ids)} managed={len(active)} removed={len(drop)} changed={len(changed)}'
+    lock = open(D/'sync.lock', 'a')
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    logs = D/'logs'
+    logs.mkdir(exist_ok=True)
+    date = datetime.date.today()
+    for f in logs.glob('*.log'):
+        if f.stat().st_mtime < time.time()-14*86400:
+            f.unlink()
+    try:
+        msg = sync()
+        code = 0
+    except Exception as e:
+        msg = 'ERROR '+type(e).__name__+' '+str(getattr(e, 'code', ''))+' line ' + \
+            str(__import__('traceback').extract_tb(e.__traceback__)[-1].lineno)
+        code = 1
+    with open(logs/(str(date)+'.log'), 'a') as f:
+        print(datetime.datetime.now(), msg, file=f)
+    print(msg)
+    sys.exit(code)
