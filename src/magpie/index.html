@@ -1,0 +1,467 @@
+<style>
+#mpbt{--green:#20a53a;--red:#e85252;--amber:#e6a23c;--blue:#2f7ef7;--line:#e4e7ed;--text:#303133;--muted:#909399;--bg:#f5f7fa}
+#mpbt *{box-sizing:border-box}
+#mpbt{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+#mpbt .mpw{max-width:1180px;margin:0 auto;padding:18px}
+#mpbt .hdr{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:14px}
+#mpbt .hdr .logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#ff9f43,#e85252);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px}
+#mpbt .hdr h1{margin:0;font-size:19px;font-weight:600}
+#mpbt .hdr p{margin:2px 0 0;color:var(--muted);font-size:12px}
+#mpbt .hdr .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+#mpbt .pill{padding:3px 10px;border-radius:20px;font-size:12px;background:#eef7ee;color:var(--green);white-space:nowrap}
+#mpbt .pill.off{background:#fdeeee;color:var(--red)}
+#mpbt .pill.warn{background:#fdf6ec;color:var(--amber)}
+#mpbt .mp-tabs{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;margin-bottom:14px;flex-wrap:wrap}
+#mpbt .mp-tab{padding:8px 16px;border-radius:7px;cursor:pointer;color:#606266;font-size:13px;user-select:none}
+#mpbt .mp-tab.on{background:var(--green);color:#fff}
+#mpbt .mp-panel{display:none}
+#mpbt .mp-panel.on{display:block}
+#mpbt .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+#mpbt .card h3{margin:0 0 12px;font-size:15px;font-weight:600}
+#mpbt .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+#mpbt .kv{background:var(--bg);border-radius:8px;padding:12px 14px}
+#mpbt .kv .k{font-size:12px;color:var(--muted)}
+#mpbt .kv .v{font-size:17px;font-weight:600;margin-top:3px;word-break:break-all}
+#mpbt .kv .v.small{font-size:14px}
+#mpbt .mp-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#mpbt .mp-btn{border:1px solid var(--line);background:#fff;color:var(--text);padding:7px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+#mpbt .mp-btn:hover{border-color:var(--blue);color:var(--blue)}
+#mpbt .mp-btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+#mpbt .mp-btn.primary:hover{opacity:.9;color:#fff}
+#mpbt .mp-btn.danger{color:var(--red);border-color:#f0c5c5}
+#mpbt .mp-btn.small{padding:4px 10px;font-size:12px}
+#mpbt .mp-btn:disabled{opacity:.5;cursor:not-allowed}
+#mpbt .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+#mpbt .field label{display:block;font-size:13px;color:#606266;margin-bottom:5px}
+#mpbt .field input, #mpbt .field select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px;background:#fff}
+#mpbt .field .tip{font-size:12px;color:var(--muted);margin-top:4px}
+#mpbt pre.log{margin:0;background:#1e1f22;color:#d7dae0;padding:14px;border-radius:8px;min-height:220px;max-height:520px;overflow:auto;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+#mpbt table{width:100%;border-collapse:collapse;font-size:13px}
+#mpbt th, #mpbt td{text-align:left;padding:10px 8px;border-bottom:1px solid #f0f1f4}
+#mpbt th{color:var(--muted);font-weight:500;font-size:12px}
+#mpbt .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef7ee;color:var(--green)}
+#mpbt .tag.cur{background:#eaf2ff;color:var(--blue)}
+#mpbt .tag.gray{background:#f0f2f5;color:#606266}
+#mpbt .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#303133;color:#fff;padding:10px 20px;border-radius:6px;font-size:13px;z-index:99;display:none;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+#mpbt .toast.ok{background:var(--green)}.toast.err{background:var(--red)}
+#mpbt .note{background:#fdf6ec;border:1px solid #f7e1b8;color:#996515;padding:10px 14px;border-radius:7px;font-size:12px;margin-bottom:12px}
+#mpbt .link{color:var(--blue);text-decoration:none;cursor:pointer}
+#mpbt .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#mpbt{height:560px;display:flex;flex-direction:column;overflow:hidden;min-width:0;width:100%;text-align:left;--green:#087958;--muted:#617182}
+#mpbt .mpw{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:none;margin:0;padding:12px} #mpbt .hdr{flex:none;padding:12px;margin-bottom:9px} #mpbt .hdr h1{font-size:17px} #mpbt .hdr p{font-size:12px}
+#mpbt .mp-tabs{gap:2px;flex:none;position:static} #mpbt .mp-tab{padding:8px 9px;font-size:13px}
+#mpbt .mp-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:2px}
+#mpbt .mp-upd{margin-top:12px;display:none}
+#mpbt .mp-upd-head{display:flex;justify-content:space-between;font-size:12px;color:#606266;margin-bottom:5px}
+#mpbt .mp-upd-bar{height:10px;background:#e9edf2;border-radius:6px;overflow:hidden}
+#mpbt .mp-upd-fill{height:100%;width:0;background:linear-gradient(90deg,#087958,#20a53a);border-radius:6px;transition:width .3s ease}
+#mpbt .mp-upd-fill.err{background:#e85252}
+#mpbt .mp-upd-msg{font-size:12px;color:var(--muted);margin-top:6px;word-break:break-all}
+#mpbt .card{padding:14px;margin-bottom:10px} #mpbt .grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))} #mpbt .kv{padding:10px 12px} #mpbt .kv .v.small{font-size:14px} #mpbt .toast{z-index:2147483647} #mpbt .mp-btn{height:auto;line-height:1.5} #mpbt .mp-btn:disabled{opacity:.5}
+@media(max-width:650px){#mpbt .hdr{flex-wrap:wrap} #mpbt .card{overflow:auto} #mpbt .hdr p{display:none}}
+</style>
+
+<div id="mpbt">
+<div class="mpw">
+  <div class="hdr">
+    <img alt="Magpie" width="45" height="45" style="border-radius:11px" src="data:image/png;base64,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">
+    <div>
+      <h1>Magpie AI 网关</h1>
+      <p>原生服务管理 · 本地插件 1.0.5</p>
+    </div>
+    <div class="right">
+      <span id="statusPill" class="pill off">检测中</span>
+      <button class="mp-btn small" data-mp-click="refreshAll()">刷新</button>
+    </div>
+  </div>
+
+  <div class="mp-tabs">
+    <div class="mp-tab on" data-tab="overview">概览</div>
+    <div class="mp-tab" data-tab="service">服务管理</div>
+    <div class="mp-tab" data-tab="version">版本管理</div>
+    <div class="mp-tab" data-tab="config">配置管理</div>
+    <div class="mp-tab" data-tab="logs">日志</div>
+    <div class="mp-tab" data-tab="backup">备份恢复</div>
+    <div class="mp-tab" data-tab="ai">宝塔 AI 集成</div>
+  </div>
+
+  <div class="mp-body" id="mpBody">
+  <div class="mp-panel on" id="tab-overview">
+    <div class="card">
+      <h3>运行概览</h3>
+      <div class="grid" id="overviewGrid"></div>
+    </div>
+    <div class="card">
+      <h3>快捷操作</h3>
+      <div class="mp-row">
+        <a class="mp-btn primary" id="openWebui" target="_blank" rel="noopener">打开 Magpie WebUI</a>
+        <button class="mp-btn" data-mp-click="doAction('restart_service','重启服务')">重启服务</button>
+        <button class="mp-btn" data-mp-click="goTab('version')">检查更新</button>
+        <button class="mp-btn" data-mp-click="goTab('logs')">查看日志</button>
+        <a class="mp-btn" href="https://github.com/yetone/magpie" target="_blank" rel="noopener">官方 GitHub</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mp-panel" id="tab-service">
+    <div class="card">
+      <h3>服务控制</h3>
+      <div class="mp-row">
+        <button class="mp-btn primary" data-mp-click="doAction('start_service','启动')">启动</button>
+        <button class="mp-btn" data-mp-click="doAction('stop_service','停止')">停止</button>
+        <button class="mp-btn" data-mp-click="doAction('restart_service','重启')">重启</button>
+        <button class="mp-btn" data-mp-click="doAction('repair_service','修复服务')">修复服务</button>
+      </div>
+      <div class="mp-row" style="margin-top:12px">
+        <button class="mp-btn" data-mp-click="doAction('enable_service','开启开机自启')">开启开机自启</button>
+        <button class="mp-btn" data-mp-click="doAction('disable_service','关闭开机自启')">关闭开机自启</button>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin-top:12px">修复会校验程序文件、所有者、systemd 配置并重启后执行健康检查。</p>
+    </div>
+    <div class="card">
+      <h3>原生运行信息</h3>
+      <div class="grid" id="serviceGrid"></div>
+    </div>
+  </div>
+
+  <div class="mp-panel" id="tab-version">
+    <div class="card">
+      <h3>当前版本</h3>
+      <div class="grid" id="versionGrid"></div>
+      <div class="mp-row" style="margin-top:12px">
+        <button class="mp-btn primary" data-mp-click="checkUpdate('1')">检查更新</button>
+        <button class="mp-btn" id="btnUpdate">立即更新</button>
+      </div>
+      <div class="mp-upd" id="updBox">
+        <div class="mp-upd-head"><span id="updPhase">准备中…</span><span id="updPct">0%</span></div>
+        <div class="mp-upd-bar"><div class="mp-upd-fill" id="updFill"></div></div>
+        <div class="mp-upd-msg" id="updMsg"></div>
+      </div>
+      <div class="note" style="margin-top:12px">更新来源：GitHub 官方 <span class="mono">yetone/magpie-releases</span>，下载后校验 SHA-256；失败自动回滚旧版本。默认保留当前版本与上一版本。</div>
+      <div id="releaseNotes" style="margin-top:10px;font-size:13px;color:#606266;white-space:pre-wrap"></div>
+    </div>
+    <div class="card">
+      <h3>已安装版本</h3>
+      <table><thead><tr><th>版本</th><th>状态</th><th>程序大小</th><th>操作</th></tr></thead><tbody id="versionsBody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="mp-panel" id="tab-config">
+    <div class="card">
+      <h3>运行参数</h3>
+      <div class="note">修改端口或内存限制会重启 Magpie。修改 WebUI 端口后需同步检查宝塔反向代理和本机 API 客户端是否仍指向新端口。</div>
+      <div class="form" id="configForm">
+        <div class="field"><label>WebUI / API 网关共用端口</label><input id="cfgWebPort" type="number" min="1" max="65535"><div class="tip">WebUI 使用 /，API 使用 /v1。内部监听端口由服务单独使用。</div></div>
+        <div class="field"><label>外部访问地址</label><input id="cfgPublicUrl" placeholder="https://magpie.example.com"><div class="tip">用于生成外部 API 地址与快捷入口</div></div>
+        <div class="field"><label>CPU 限制（%）</label><input id="cfgCpu" type="number" min="10" max="1000"><div class="tip">CPUQuota，100 表示 1 个 CPU 核</div></div>
+        <div class="field"><label>内存限制</label><input id="cfgMemory" placeholder="768M"><div class="tip">MemoryMax，例如 768M 或 1G</div></div>
+        <div class="field"><label>时区</label><input id="cfgTz" placeholder="Asia/Shanghai"></div>
+        <div class="field"><label>WebUI 登录密钥（MAGPIE_WEB_KEY）</label>
+          <div style="display:flex;gap:6px;align-items:center"><input id="cfgWebKey" type="password" placeholder="留空将自动生成" autocomplete="off" spellcheck="false"><button type="button" class="mp-btn" data-mp-click="genWebKey()">随机生成</button></div>
+          <div class="tip">写入 magpie.env 的 MAGPIE_WEB_KEY；至少 16 位，仅字母、数字和 - . _ ~。用于 WebUI 链接自动登录（?k=）</div>
+        </div>
+      </div>
+      <div class="mp-row" style="margin-top:14px"><button class="mp-btn primary" data-mp-click="saveConfig()">保存并重启生效</button><button class="mp-btn" data-mp-click="loadConfig()">重新读取</button></div>
+    </div>
+  </div>
+
+  <div class="mp-panel" id="tab-logs">
+    <div class="card">
+      <h3>日志查看</h3>
+      <div class="mp-row" style="margin-bottom:10px">
+        <select id="logSource" style="padding:7px 10px;border:1px solid var(--line);border-radius:6px">
+          <option value="service">服务日志（systemd）</option>
+          <option value="sync">宝塔 AI 同步日志</option>
+          <option value="update">更新日志</option>
+        </select>
+        <select id="logLines" style="padding:7px 10px;border:1px solid var(--line);border-radius:6px">
+          <option value="100">最近 100 行</option><option value="200" selected>最近 200 行</option><option value="500">最近 500 行</option><option value="1000">最近 1000 行</option>
+        </select>
+        <button class="mp-btn primary" data-mp-click="loadLogs()">刷新日志</button>
+      </div>
+      <pre class="log" id="logBox">点击「刷新日志」查看</pre>
+    </div>
+  </div>
+
+  <div class="mp-panel" id="tab-backup">
+    <div class="card">
+      <h3>备份管理</h3>
+      <div class="mp-row" style="margin-bottom:10px">
+        <button class="mp-btn primary" data-mp-click="backupNow()">立即备份</button>
+        <button class="mp-btn" data-mp-click="loadBackups()">刷新列表</button>
+        <span id="backupInfo" style="color:var(--muted);font-size:12px"></span>
+      </div>
+      <table><thead><tr><th>备份文件</th><th>大小</th><th>时间</th><th>操作</th></tr></thead><tbody id="backupBody"></tbody></table>
+      <div class="note" style="margin-top:12px">备份包含配置、环境文件、systemd 服务和集成脚本，不包含可再生成的缓存。恢复会先自动创建安全备份并重启服务。</div>
+    </div>
+  </div>
+
+  <div class="mp-panel" id="tab-ai">
+    <div class="card">
+      <h3>宝塔 AI 模型同步</h3>
+      <div class="grid" id="aiGrid"></div>
+      <div class="mp-row" style="margin-top:12px">
+        <button class="mp-btn primary" data-mp-click="syncNow()">立即同步</button>
+        <button class="mp-btn" data-mp-click="loadAiSync()">刷新状态</button>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin-top:10px">同步需要单独部署宝塔 AI 同步脚本。定时执行由宝塔计划任务管理。</p>
+    </div>
+  </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+</div><script>
+;(function(){
+const root=document.getElementById("mpbt"), el=id=>root.querySelector("#"+id);
+const cfgWebPort=el('cfgWebPort'),cfgPublicUrl=el('cfgPublicUrl'),cfgCpu=el('cfgCpu'),cfgMemory=el('cfgMemory'),cfgTz=el('cfgTz'),cfgWebKey=el('cfgWebKey'),logSource=el('logSource'),logLines=el('logLines');
+const API = s => '/plugin?action=a&name=magpie&s=' + s;
+let state = {status:null, cfg:null, update:null};
+
+function toast(msg, ok){
+  const t=el('toast');
+  t.textContent=msg; t.className='toast '+(ok===false?'err':'ok'); t.style.display='block';
+  clearTimeout(window._tt); window._tt=setTimeout(()=>{t.style.display='none'},2600);
+}
+async function api(s,data={}){
+ try{
+   let j=await window.jQuery.ajax({url:API(s),type:'POST',data,dataType:'json',timeout: /update|backup|sync_now|config|service/.test(s)?900000:45000});
+   if(typeof j==='string')j=JSON.parse(j);
+   if(!j || typeof j!=='object')throw Error('格式异常');
+   if(j.status===false&&j.msg)toast(j.msg,false);
+   return j;
+ }catch(e){const msg='请求失败 · '+s+' · '+(e.status||e.message||'请刷新面板');toast(msg,false);return {status:false,msg}}
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtBytes(n){if(n==null||isNaN(n))return '-'; if(n<1024)return n+' B'; if(n<1048576)return (n/1024).toFixed(1)+' KB'; if(n<1073741824)return (n/1048576).toFixed(1)+' MB'; return (n/1073741824).toFixed(2)+' GB'}
+function fmtTime(sec){if(!sec)return '-'; const d=Math.floor(sec); if(d<60)return d+' 秒'; if(d<3600)return Math.floor(d/60)+' 分 '+(d%60)+' 秒'; if(d<86400)return Math.floor(d/3600)+' 小时 '+Math.floor((d%3600)/60)+' 分'; return Math.floor(d/86400)+' 天 '+Math.floor((d%86400)/3600)+' 小时'}
+function goTab(id){root.querySelectorAll('.mp-tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===id));root.querySelectorAll('.mp-panel').forEach(p=>p.classList.toggle('on',p.id==='tab-'+id));if(id==='version'){checkUpdate('');pollProgress(false);}if(id==='logs')loadLogs();if(id==='backup')loadBackups();if(id==='ai')loadAiSync();if(id==='config')loadConfig();}
+root.querySelectorAll('.mp-tab').forEach(t=>t.onclick=()=>goTab(t.dataset.tab));
+
+async function loadStatus(){
+  const s=await api('get_status');
+  if(!s.active_state){el("statusPill").textContent="读取失败";toast(s.msg||'获取状态失败',false);return}
+  state.status=s;
+  const pill=el('statusPill');
+  pill.textContent=s.active_state==='active'?(s.healthy?'运行中':'运行中 · 健康异常'):s.active_state;
+  pill.className='pill '+((s.active_state==='active'&&s.healthy)?'':(s.active_state==='active'?'warn':'off'));
+  const mem=s.memory_bytes?fmtBytes(s.memory_bytes):'-';
+  const items=[
+    ['运行状态', s.active_state==='active'?'运行中':'🔴 '+esc(s.active_state)],
+    ['当前版本', 'v'+esc(s.version||'-')],
+    ['程序健康', s.healthy?'✅ 正常':'⚠️ 未通过检查'],
+    ['运行用户', esc(s.user||'magpie')],
+    ['CPU 占用', (s.cpu_percent==null?'-':s.cpu_percent+'%')],
+    ['内存占用', mem],
+    ['运行时长', fmtTime(s.uptime_seconds)],
+    ['开机自启', s.enabled?'✅ 已开启':'❌ 未开启'],
+    ['WebUI / API 本机端口', esc(s.web_port)],
+    ['公网访问端口', esc(s.public_port||'-')],
+    ['公开模型数量', s.models_public==null?'-':esc(s.models_public)],
+    ['本地模型条目', s.models_raw==null?'-':esc(s.models_raw)],
+    ['自动路由组', s.auto_groups==null?'-':esc(s.auto_groups)],
+    ['供应商数量', s.providers==null?'-':esc(s.providers)],
+  ];
+  const html=items.map(([k,v])=>`<div class="kv"><div class="k">${k}</div><div class="v small">${v}</div></div>`).join('');
+  el('overviewGrid').innerHTML=html;
+  el('serviceGrid').innerHTML=
+    `<div class="kv"><div class="k">服务单元</div><div class="v small">magpie.service</div></div>
+     <div class="kv"><div class="k">运行目录</div><div class="v small">/www/server/magpie</div></div>
+     <div class="kv"><div class="k">PID</div><div class="v small">${esc(s.pid||'-')}</div></div>
+     <div class="kv"><div class="k">重启次数</div><div class="v small">${esc(s.restarts||0)}</div></div>
+     <div class="kv"><div class="k">启动时间</div><div class="v small">${esc(s.started||'-')}</div></div>
+     <div class="kv"><div class="k">公开地址</div><div class="v small"><a class="link" href="${esc(s.webui_url||s.public_url||'#')}" target="_blank" rel="noopener">${esc(s.public_url||'-')}</a></div></div>`;
+  const a=el('openWebui'); a.href = s.webui_url || s.public_url || '#';
+  a.style.opacity = (s.webui_url||s.public_url) ? 1 : .5;
+}
+
+async function doAction(s, label){
+  if(!confirm('确定要执行「'+label+'」吗？'))return;
+  toast(label+'中...',true);
+  const r=await api(s);
+  toast(r.msg||(r.status?label+'成功':label+'失败'), r.status!==false);
+  setTimeout(refreshAll,800);
+}
+
+async function checkUpdate(force){
+  const r=await api('check_update', force?{force:'1'}:{});
+  state.update=r;
+  if(!r.status){toast(r.msg||'检查更新失败',false);await loadVersions();return}
+  el('versionGrid').innerHTML=
+    `<div class="kv"><div class="k">当前版本</div><div class="v">v${esc(r.current)}</div></div>
+     <div class="kv"><div class="k">最新版本</div><div class="v">${r.version?'v'+esc(r.version):'-'}</div></div>
+     <div class="kv"><div class="k">更新状态</div><div class="v small">${r.has_update?'🟡 可更新':'✅ 已是最新'}</div></div>
+     <div class="kv"><div class="k">发布时间</div><div class="v small">${esc((r.published_at||'').replace('T',' ').slice(0,19))}</div></div>`;
+  el('releaseNotes').innerHTML = r.body ? '<b>更新说明：</b>\n'+esc(r.body) : '';
+  const btn=el('btnUpdate');
+  btn.disabled=!r.has_update;
+  btn.textContent=r.has_update?('更新到 v'+r.version):'已是最新';
+  if(state.progress&&state.progress.state==='running'&&state.progress.version===r.version){
+    btn.disabled=true; btn.textContent='更新中';
+  } else if(state.progress&&state.progress.state==='done'&&state.progress.version===r.version){
+    btn.textContent='已更新';
+  }
+  await loadVersions();
+}
+let updTimer=null;
+function renderProgress(p){
+  const box=el('updBox');
+  if(!p||p.state==='idle'){box.style.display='none';return;}
+  box.style.display='block';
+  const pct=Math.max(0,Math.min(100,Number(p.percent)||0));
+  const fill=el('updFill'); fill.style.width=pct+'%'; fill.className='mp-upd-fill'+(p.state==='error'?' err':'');
+  el('updPct').textContent=pct+'%';
+  el('updPhase').textContent=(p.phase||'')+(p.state==='done'?' ✅':(p.state==='error'?' ❌':''));
+  el('updMsg').textContent=p.msg||'';
+  const btn=el('btnUpdate');
+  if(p.state==='running'){btn.disabled=true;btn.textContent='更新中';}
+}
+async function pollProgress(live){
+  clearTimeout(updTimer);
+  const p=await api('get_update_progress');
+  if(!root.isConnected)return;
+  if(!p||p.status===false){if(live)updTimer=setTimeout(()=>pollProgress(true),2500);return;}
+  state.progress=p;
+  renderProgress(p);
+  if(p.state==='running'){
+    updTimer=setTimeout(()=>pollProgress(true),800);
+    return;
+  }
+  if(p.state==='done'||p.state==='error'){
+    const fresh=p.time&&(Date.now()/1000-p.time)<60;
+    if(!live&&!fresh){el('updBox').style.display='none';state.progress=null;return;}
+    toast(p.msg||(p.state==='done'?'更新完成':'更新失败'),p.state==='done');
+    if(p.state==='done'){
+      el('btnUpdate').textContent='已更新';
+      await refreshAll(); await checkUpdate('1');
+    }else{
+      el('btnUpdate').disabled=false; el('btnUpdate').textContent='立即更新';
+    }
+  }
+}
+async function doUpdate(){
+  if(!state.update||!state.update.has_update)return;
+  if(!confirm('确定更新到 v'+state.update.version+' 吗？更新将重启服务，失败会自动回滚。'))return;
+  const btn=el('btnUpdate'); btn.disabled=true; btn.textContent='更新中...';
+  el('updBox').style.display='block'; el('updFill').style.width='1%'; el('updFill').className='mp-upd-fill';
+  el('updPhase').textContent='启动更新'; el('updPct').textContent='1%'; el('updMsg').textContent='正在启动更新任务...';
+  const r=await api('apply_update',{version:state.update.version});
+  if(!r.started){renderProgress({state:'error',phase:'启动失败',msg:r.msg});toast(r.msg||'启动更新失败',false);btn.disabled=false;btn.textContent='立即更新';return;}
+  toast(r.msg||'更新任务已启动',true);
+  pollProgress(true);
+}
+el('btnUpdate').onclick=doUpdate;
+async function loadVersions(){
+  const r=await api('list_versions');
+  if(!r.status)return;
+  el('versionsBody').innerHTML=(r.versions||[]).map(v=>`<tr>
+    <td class="mono">${esc(v.tag)}</td>
+    <td>${v.current?'<span class="tag cur">当前运行</span>':'<span class="tag gray">未运行</span>'}</td>
+    <td>${fmtBytes(v.size)}</td>
+    <td>${v.current?'-':`<button class="mp-btn small" data-mp-click="rollback('${esc(v.tag)}')">回滚到此版本</button>`}</td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--muted)">暂无版本</td></tr>';
+}
+async function rollback(tag){
+  if(!confirm('确定回滚到 '+tag+' 并重启服务吗？'))return;
+  const r=await api('rollback_version',{version:tag});
+  toast(r.msg||'回滚完成', r.status!==false);
+  await refreshAll();
+}
+
+async function loadConfig(){
+  const c=await api('get_config');
+  if(!c.status){toast(c.msg||'读取配置失败',false);return}
+  state.cfg=c;
+  cfgWebPort.value=c.web_port; cfgPublicUrl.value=c.public_url||'';
+  cfgCpu.value=c.cpu_quota; cfgMemory.value=c.memory_max; cfgTz.value=c.timezone; cfgWebKey.value=c.web_key||'';
+}
+async function saveConfig(){
+  if(!confirm('保存配置会重启 Magpie 服务，确定继续吗？'))return;
+  const data={web_port:cfgWebPort.value,public_url:cfgPublicUrl.value,cpu_quota:cfgCpu.value,memory_max:cfgMemory.value,timezone:cfgTz.value,web_key:cfgWebKey.value};
+  const r=await api('save_config',data);
+  toast(r.msg||(r.status?'保存成功':'保存失败'), r.status!==false);
+  await refreshAll();
+}
+
+async function loadLogs(){
+  const r=await api('get_logs',{lines:logLines.value,source:logSource.value});
+  if(!r.status){toast(r.msg||'读取失败',false);return}
+  const box=el('logBox');
+  box.textContent=(r.lines&&r.lines.length)?r.lines.join('\n'):'暂无日志';
+  box.scrollTop=box.scrollHeight;
+}
+
+async function loadBackups(){
+  const r=await api('list_backups');
+  if(!r.status)return;
+  el('backupInfo').textContent='备份目录 '+r.backup_dir+' · 宝塔 AI 配置备份 '+r.btpanel_backups+' 份';
+  el('backupBody').innerHTML=(r.backups||[]).map(b=>`<tr>
+    <td class="mono">${esc(b.name)}</td><td>${fmtBytes(b.size)}</td><td>${esc(b.time)}</td>
+    <td><button class="mp-btn small" data-mp-click="restoreBackup('${esc(b.name)}')">恢复</button>
+    <button class="mp-btn small danger" data-mp-click="deleteBackup('${esc(b.name)}')">删除</button></td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--muted)">暂无备份</td></tr>';
+}
+async function backupNow(){
+  toast('正在备份...',true);
+  const r=await api('backup_now');
+  toast(r.msg||'备份完成', r.status!==false);
+  loadBackups();
+}
+async function deleteBackup(name){
+  if(!confirm('确定删除备份 '+name+' 吗？此操作不可恢复。'))return;
+  const r=await api('delete_backup',{backup_name:name});
+  toast(r.msg||'',r.status!==false); loadBackups();
+}
+async function restoreBackup(name){
+  if(!confirm('确定从备份 '+name+' 恢复吗？\n将停止服务、覆盖配置并重启，操作前会自动创建安全备份。'))return;
+  if(!confirm('再次确认：恢复会覆盖当前 Magpie 配置，确定继续？'))return;
+  toast('正在恢复，请稍候...',true);
+  const r=await api('restore_backup',{backup_name:name});
+  toast(r.msg||'恢复完成', r.status!==false);
+  await refreshAll();
+}
+
+async function loadAiSync(){
+  const r=await api('get_ai_sync');
+  if(!r.status){toast(r.msg||'读取失败',false);return}
+  el('aiGrid').innerHTML=
+    `<div class="kv"><div class="k">默认模型</div><div class="v small">${esc(r.default_model||'-')}</div></div>
+     <div class="kv"><div class="k">宝塔已启用模型</div><div class="v">${esc(r.enabled_total)}</div></div>
+     <div class="kv"><div class="k">Magpie 同步模型</div><div class="v">${esc(r.magpie_models)}</div></div>
+     <div class="kv"><div class="k">待移除模型</div><div class="v">${esc(r.pending)}</div></div>
+     <div class="kv"><div class="k">最近同步成功</div><div class="v small">${esc(r.last_success_text||'-')}</div></div>
+     <div class="kv"><div class="k">最近同步记录</div><div class="v small">${esc(r.last_log||'-')}</div></div>`;
+}
+async function syncNow(){
+  toast('正在同步模型...',true);
+  const r=await api('sync_now');
+  toast(r.msg||'同步完成', r.status!==false);
+  loadAiSync();
+}
+
+async function refreshAll(){
+  await loadStatus();
+  if(el('tab-version').classList.contains('on')) checkUpdate('1');
+  if(el('tab-config').classList.contains('on')) loadConfig();
+  if(el('tab-backup').classList.contains('on')) loadBackups();
+  if(el('tab-ai').classList.contains('on')) loadAiSync();
+}
+function genWebKey(){const a=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(a);cfgWebKey.value=Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');}
+const actions={refreshAll,doAction,goTab,checkUpdate,saveConfig,loadConfig,loadLogs,backupNow,loadBackups,restoreBackup,deleteBackup,rollback,syncNow,loadAiSync,genWebKey};
+root.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-mp-click]');if(!b||b.disabled)return;
+ const match=b.dataset.mpClick.match(/^(\w+)\((.*)\)$/);if(!match||!Object.hasOwn(actions,match[1]))return;
+ const args=match[2]?match[2].split(',').map(x=>x.trim().slice(1,-1)):[];
+ b.disabled=true;try{await actions[match[1]](...args)}finally{b.disabled=false}
+});
+function skeleton(){
+  const items=[['运行状态','…'],['当前版本','…'],['程序健康','…'],['运行用户','…'],['CPU 占用','…'],['内存占用','…'],['运行时长','…'],['开机自启','…'],['WebUI / API 本机端口','…'],['公网访问端口','…'],['公开模型数量','…'],['本地模型条目','…'],['自动路由组','…'],['供应商数量','…']];
+  el('overviewGrid').innerHTML=items.map(([k,v])=>`<div class="kv"><div class="k">${k}</div><div class="v small">${v}</div></div>`).join('');
+  el('serviceGrid').innerHTML=['服务单元','运行目录','PID','重启次数','启动时间','公开地址'].map(k=>`<div class="kv"><div class="k">${k}</div><div class="v small">…</div></div>`).join('');
+  el('versionGrid').innerHTML=['当前版本','最新版本','更新状态','发布时间'].map(k=>`<div class="kv"><div class="k">${k}</div><div class="v small">…</div></div>`).join('');
+  el('aiGrid').innerHTML=['默认模型','宝塔已启用模型','Magpie 同步模型','待移除模型','最近同步成功','最近同步记录'].map(k=>`<div class="kv"><div class="k">${k}</div><div class="v small">…</div></div>`).join('');
+  el('versionsBody').innerHTML='<tr><td colspan="4" style="color:var(--muted)">加载中…</td></tr>';
+  el('backupBody').innerHTML='<tr><td colspan="4" style="color:var(--muted)">加载中…</td></tr>';
+}
+skeleton();
+loadStatus();
+pollProgress(false);
+})();
+</script>
